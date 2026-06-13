@@ -1,9 +1,11 @@
 // pdf.js — pdfjs-dist の薄いラッパー
-// worker はローカル同梱（CDN非依存＝オフライン動作）
+// worker のソースを文字列として同梱し、Blob URL から起動する。
+// これにより「ローカルサーバ無し（file://）でHTMLをダブルクリック」しても動作する。
 import * as pdfjsLib from 'pdfjs-dist'
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import workerCode from 'pdfjs-dist/build/pdf.worker.min.mjs?raw'
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
+const workerBlob = new Blob([workerCode], { type: 'text/javascript' })
+pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(workerBlob)
 
 export async function loadPdf(arrayBuffer) {
   const task = pdfjsLib.getDocument({ data: arrayBuffer })

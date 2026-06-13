@@ -1,13 +1,24 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { viteSingleFile } from 'vite-plugin-singlefile'
 
-// base './' so the built site works whether it's served from a domain root
-// (barthday.com) or a sub-path (GitHub Pages project page).
+// SINGLEFILE=1 のときは、すべてを1つのHTMLに埋め込む「ダウンロードして
+// ダブルクリックで使える」オフライン版を dist-single/ に出力する。
+// 通常ビルド（GitHub Pages等）は base './' の dist/ を出力。
+const single = process.env.SINGLEFILE === '1'
+
 export default defineConfig({
   base: './',
-  plugins: [react()],
-  build: {
-    outDir: 'dist',
-    chunkSizeWarningLimit: 2000,
-  },
+  plugins: [react(), ...(single ? [viteSingleFile()] : [])],
+  build: single
+    ? {
+        outDir: 'dist-single',
+        chunkSizeWarningLimit: 4000,
+        assetsInlineLimit: 100000000,
+        cssCodeSplit: false,
+      }
+    : {
+        outDir: 'dist',
+        chunkSizeWarningLimit: 2000,
+      },
 })

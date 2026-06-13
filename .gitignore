@@ -1,6 +1,11 @@
 node_modules/
 dist/
+dist-single/
 .DS_Store
 *.local
 /test/sample.pdf
 /test-results/
+
+# 配布用の単一HTML（build:single で再生成）
+*.html
+!index.html
